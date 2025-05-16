@@ -94,3 +94,557 @@
 *   两者都暗示了 `flex-shrink: 1` 和 `flex-basis: 0%`。
 
 在实际应用中，`flex: 1` 常用于让一个或多个项目平均分配剩余空间（如果所有项目的 `flex-grow` 都为 `1`），或者让某个项目占据所有可用的剩余空间。而 `flex: 2` (或其他大于1的数字) 则用于实现更细致的按比例分配。
+
+## css 垂直居中有什么方法？
+CSS 垂直居中的方法有很多，适用于不同的场景。下面是一些常用且全面的方法：
+
+**现代布局方法 (推荐)**
+
+1.  **Flexbox (弹性盒子)**
+    *   **原理**: 将父容器设置为 `display: flex`，然后使用 `align-items: center`。
+    *   **优点**: 非常灵活，代码简洁，是现代布局的首选方案之一。可以轻松处理单个或多个子元素，子元素高度未知也没问题。
+    *   **缺点**: 需要注意浏览器兼容性 (IE10+ 部分支持，IE11+ 良好支持)。
+    *   **HTML**:
+        ```html
+        <div class="parent-flex">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-flex {
+          display: flex;
+          align-items: center; /* 垂直居中 */
+          /* justify-content: center; /* 如果也需要水平居中 */
+          height: 300px; /* 父容器需要有高度 */
+          background-color: lightgray;
+        }
+        .child {
+          width: 100px;
+          height: 100px;
+          background-color: lightcoral;
+        }
+        ```
+
+2.  **Grid (网格布局)**
+    *   **原理**: 将父容器设置为 `display: grid`，然后使用 `align-items: center` 或 `place-items: center` (同时垂直和水平居中)。
+    *   **优点**: 非常强大，专为二维布局设计，代码简洁。
+    *   **缺点**: 浏览器兼容性比 Flexbox 稍差 (IE 不支持，Edge 16+ 支持)。
+    *   **HTML**:
+        ```html
+        <div class="parent-grid">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-grid {
+          display: grid;
+          align-items: center;    /* 垂直居中 */
+          /* justify-items: center; /* 如果也需要水平居中 */
+          /* 或者使用 place-items: center; (垂直和水平居中简写) */
+          height: 300px; /* 父容器需要有高度 */
+          background-color: lightgray;
+        }
+        .child {
+          width: 100px;
+          height: 100px;
+          background-color: lightseagreen;
+        }
+        ```
+
+**传统但仍然有效的方法**
+
+3.  **绝对定位 + transform (子元素高度未知)**
+    *   **原理**: 父容器相对定位，子元素绝对定位，`top: 50%`，然后通过 `transform: translateY(-50%)` 将其向上移动自身高度的一半。
+    *   **优点**: 子元素高度未知时非常有用，兼容性良好 (transform 需要注意旧浏览器的前缀)。
+    *   **缺点**: `transform` 可能会影响某些元素的渲染 (例如模糊)，或创建新的堆叠上下文。
+    *   **HTML**:
+        ```html
+        <div class="parent-absolute-transform">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-absolute-transform {
+          position: relative;
+          height: 300px;
+          background-color: lightgray;
+        }
+        .child {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          /* left: 50%; transform: translate(-50%, -50%); /* 如果也需要水平居中 */
+          width: 100px;
+          /* height: 100px; /* 高度可以不固定 */
+          background-color: lightpink;
+        }
+        ```
+
+4.  **绝对定位 + 负 margin (子元素高度已知)**
+    *   **原理**: 父容器相对定位，子元素绝对定位，`top: 50%`，然后通过 `margin-top: -(子元素高度/2)` 将其向上移动自身高度的一半。
+    *   **优点**: 兼容性非常好。
+    *   **缺点**: **必须知道子元素的精确高度**。
+    *   **HTML**:
+        ```html
+        <div class="parent-absolute-margin">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-absolute-margin {
+          position: relative;
+          height: 300px;
+          background-color: lightgray;
+        }
+        .child {
+          position: absolute;
+          top: 50%;
+          height: 100px; /* 子元素高度必须已知 */
+          margin-top: -50px; /* -(高度/2) */
+          width: 100px;
+          background-color: lightgoldenrodyellow;
+        }
+        ```
+
+5.  **绝对定位 + `margin: auto` (子元素有固定宽高)**
+    *   **原理**: 父容器相对定位，子元素绝对定位，设置 `top: 0; bottom: 0; margin-top: auto; margin-bottom: auto;` (或者简写 `margin: auto;` 如果同时水平居中)。
+    *   **优点**: 代码简洁。
+    *   **缺点**: **子元素必须有明确的 `height`** (或 `max-height` 且内容撑开)。父容器必须有高度。
+    *   **HTML**:
+        ```html
+        <div class="parent-absolute-auto-margin">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-absolute-auto-margin {
+          position: relative;
+          height: 300px;
+          background-color: lightgray;
+        }
+        .child {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0; /* 如果需要水平居中 */
+          right: 0;/* 如果需要水平居中 */
+          margin: auto; /* 垂直和水平居中 */
+          /* 或者 margin-top: auto; margin-bottom: auto; 仅垂直 */
+          width: 100px;
+          height: 100px; /* 子元素高度必须已知 */
+          background-color: lightblue;
+        }
+        ```
+
+6.  **`display: table-cell`**
+    *   **原理**: 将父元素设置为 `display: table`，子元素设置为 `display: table-cell` 并使用 `vertical-align: middle`。
+    *   **优点**: 非常稳健，兼容性好，即使子元素高度未知也能工作。
+    *   **缺点**: 如果有多个子元素，它们会像表格单元格一样并排。可能会需要额外的 HTML 包装元素。`table-cell` 的一些行为（如对 `margin` 的处理）可能与预期不同。
+    *   **HTML**:
+        ```html
+        <div class="parent-table">
+          <div class="child-cell">
+            <div class="child">内容</div>
+          </div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-table {
+          display: table;
+          width: 100%; /* table 默认宽度是内容宽度，可能需要指定 */
+          height: 300px;
+          background-color: lightgray;
+        }
+        .child-cell {
+          display: table-cell;
+          vertical-align: middle;
+          /* text-align: center; /* 如果子元素内的文本也需要水平居中 */
+        }
+        .child {
+          width: 100px;
+          height: 100px;
+          background-color: lightsalmon;
+          margin: 0 auto; /* 如果 child-cell 设置了 text-align: center，并且 child 是块级，则需要这个来水平居中 child 本身 */
+        }
+        ```
+        *简化版 (如果父元素直接作为 table，子元素作为 table-cell)*
+        ```html
+        <div class="parent-table-simple">
+          <div class="child">内容</div>
+        </div>
+        ```
+        ```css
+        .parent-table-simple {
+          display: table-cell; /* 父元素直接作为 table-cell */
+          vertical-align: middle;
+          width: 300px;  /* table-cell 需要宽度和高度才能表现像容器 */
+          height: 300px;
+          background-color: lightgray;
+          text-align: center; /* 居中 inline 或 inline-block 的子元素 */
+        }
+        .child {
+          display: inline-block; /* 或保持块级，但需要额外处理水平居中 */
+          width: 100px;
+          height: 100px;
+          background-color: lightsalmon;
+          /* 如果 child 是块级, .parent-table-simple 的 text-align:center 不起作用,
+             需要在 child 上用 margin: 0 auto; (前提是父元素有宽度) */
+        }
+        ```
+
+**特定场景的方法**
+
+7.  **`line-height` (单行行内/行内块元素)**
+    *   **原理**: 将子元素的 `line-height` 设置为与父容器的 `height` 相同。
+    *   **优点**: 非常简单。
+    *   **缺点**: **只适用于单行文本或单行行内/行内块元素**。多行文本会被拉伸。
+    *   **HTML**:
+        ```html
+        <div class="parent-line-height">
+          <span class="child-inline">单行文本</span>
+          <img src="icon.png" class="child-inline-block" alt="icon">
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-line-height {
+          height: 50px;
+          line-height: 50px; /* 关键 */
+          background-color: lightgray;
+          text-align: center; /* 顺便水平居中行内内容 */
+        }
+        .child-inline {
+          background-color: lightcyan;
+        }
+        .child-inline-block {
+          vertical-align: middle; /* 确保图片基线对齐 */
+          background-color: lightyellow;
+        }
+        ```
+
+8.  **`vertical-align: middle` (配合辅助元素)**
+    *   **原理**: 针对行内块 (`inline-block`) 元素。通过一个高度为 100% 的伪元素或实际的辅助 `inline-block` 元素，将行框撑开，然后让目标元素 `vertical-align: middle`。
+    *   **优点**: 当你需要将一个 `inline-block` 元素与父容器的垂直中线对齐时有用。
+    *   **缺点**: 需要额外的元素或伪元素，理解起来可能稍复杂。
+    *   **HTML**:
+        ```html
+        <div class="parent-va">
+          <span class="helper"></span><div class="child-ib">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-va {
+          height: 300px;
+          background-color: lightgray;
+          text-align: center; /* 水平居中 inline-block 元素 */
+        }
+        .helper {
+          display: inline-block;
+          height: 100%;
+          vertical-align: middle;
+        }
+        .child-ib {
+          display: inline-block;
+          vertical-align: middle;
+          width: 100px;
+          height: 100px;
+          background-color: mediumpurple;
+        }
+        ```
+
+**总结与选择**
+
+*   **现代项目首选**: **Flexbox** 和 **Grid**。它们是为复杂布局而设计的，垂直居中只是其众多功能之一，代码通常更简洁、更易维护。
+*   **子元素高度未知**:
+    *   `Flexbox` / `Grid`
+    *   绝对定位 + `transform`
+    *   `display: table-cell`
+*   **子元素高度已知**:
+    *   除了上述方法，还可以用绝对定位 + 负 `margin`。
+    *   绝对定位 + `margin: auto` (子元素需要固定宽高)。
+*   **单行文本/行内元素**: `line-height` 是最简单直接的方法。
+*   **兼容性要求高**:
+    *   绝对定位 + 负 `margin` (如果高度已知)
+    *   `display: table-cell`
+    *   `line-height` (单行)
+
+选择哪种方法取决于具体的布局需求、子元素特性（高度是否已知、是行内还是块级等）以及项目对浏览器兼容性的要求。
+
+## css 水平垂直居中有什么方法？
+好的，CSS 水平垂直居中的方法很多，这里将它们结合起来，介绍一些常见且全面的方案：
+
+**现代布局方法 (首选推荐)**
+
+1.  **Flexbox (弹性盒子)**
+    *   **原理**: 父容器 `display: flex`，然后 `justify-content: center` (水平居中) 和 `align-items: center` (垂直居中)。
+    *   **优点**: 非常灵活，代码简洁，处理单/多子元素、子元素尺寸未知都非常方便。
+    *   **缺点**: 注意浏览器兼容性 (IE10+ 部分支持，IE11+ 良好支持)。
+    *   **HTML**:
+        ```html
+        <div class="parent-flex">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-flex {
+          display: flex;
+          justify-content: center; /* 水平居中 */
+          align-items: center;    /* 垂直居中 */
+          height: 300px;          /* 父容器需要有高度 */
+          width: 300px;           /* 父容器需要有宽度 (或者占满) */
+          background-color: lightgray;
+        }
+        .child {
+          width: 100px;
+          height: 100px;
+          background-color: lightcoral;
+        }
+        ```
+
+2.  **Grid (网格布局)**
+    *   **原理**: 父容器 `display: grid`，然后可以使用 `place-items: center` (同时水平和垂直居中)，或者分别设置 `justify-items: center` 和 `align-items: center` (如果子元素自己没有撑满网格单元，则需要 `justify-self: center` 和 `align-self: center` 在子元素上，或者更简单地在父元素上使用 `place-content: center` 如果只有一个网格项且想让它在父容器中心)。最简单的是 `place-items: center;`
+    *   **优点**: 专为二维布局设计，非常强大，代码简洁。
+    *   **缺点**: 浏览器兼容性比 Flexbox 稍差 (IE 不支持，Edge 16+ 支持)。
+    *   **HTML**:
+        ```html
+        <div class="parent-grid">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS (最常用方法)**:
+        ```css
+        .parent-grid {
+          display: grid;
+          place-items: center; /* 水平垂直居中 */
+          height: 300px;      /* 父容器需要有高度 */
+          width: 300px;       /* 父容器需要有宽度 */
+          background-color: lightgray;
+        }
+        .child {
+          width: 100px;
+          height: 100px;
+          background-color: lightseagreen;
+        }
+        ```
+    *   **CSS (另一种 Grid 方法，当只有一个子元素时)**:
+        ```css
+        .parent-grid-content {
+          display: grid; /* 也可以是 inline-grid */
+          place-content: center; /* 使内容区域在网格容器中居中 */
+          height: 300px;
+          width: 300px;
+          background-color: lightgray;
+        }
+        .child {
+          width: 100px;
+          height: 100px;
+          background-color: lightseagreen;
+        }
+        ```
+
+**传统但仍然有效的方法**
+
+3.  **绝对定位 + transform (子元素尺寸未知)**
+    *   **原理**: 父容器相对定位，子元素绝对定位，`top: 50%; left: 50%`，然后 `transform: translate(-50%, -50%)` 将其向左上移动自身宽高的一半。
+    *   **优点**: 子元素尺寸未知时非常有用，兼容性良好 (transform 需要注意旧浏览器的前缀)。
+    *   **缺点**: `transform` 可能会影响某些元素的渲染或创建新的堆叠上下文。
+    *   **HTML**:
+        ```html
+        <div class="parent-absolute-transform">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-absolute-transform {
+          position: relative;
+          height: 300px;
+          width: 300px;
+          background-color: lightgray;
+        }
+        .child {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 100px; /* 宽度可以不固定 */
+          height: 100px;/* 高度可以不固定 */
+          background-color: lightpink;
+        }
+        ```
+
+4.  **绝对定位 + 负 margin (子元素尺寸已知)**
+    *   **原理**: 父容器相对定位，子元素绝对定位，`top: 50%; left: 50%`，然后 `margin-top: -(子元素高度/2)` 和 `margin-left: -(子元素宽度/2)`。
+    *   **优点**: 兼容性非常好。
+    *   **缺点**: **必须知道子元素的精确宽高**。
+    *   **HTML**:
+        ```html
+        <div class="parent-absolute-margin">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-absolute-margin {
+          position: relative;
+          height: 300px;
+          width: 300px;
+          background-color: lightgray;
+        }
+        .child {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 100px;  /* 子元素宽度必须已知 */
+          height: 100px; /* 子元素高度必须已知 */
+          margin-top: -50px;  /* -(高度/2) */
+          margin-left: -50px; /* -(宽度/2) */
+          background-color: lightgoldenrodyellow;
+        }
+        ```
+
+5.  **绝对定位 + `margin: auto` (子元素有固定宽高)**
+    *   **原理**: 父容器相对定位，子元素绝对定位，设置 `top: 0; bottom: 0; left: 0; right: 0; margin: auto;`。
+    *   **优点**: 代码简洁。
+    *   **缺点**: **子元素必须有明确的 `width` 和 `height`** (或 `max-width`/`max-height` 且内容撑开)。父容器必须有尺寸。
+    *   **HTML**:
+        ```html
+        <div class="parent-absolute-auto-margin">
+          <div class="child">内容</div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-absolute-auto-margin {
+          position: relative;
+          height: 300px;
+          width: 300px;
+          background-color: lightgray;
+        }
+        .child {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          margin: auto; /* 关键 */
+          width: 100px;  /* 子元素宽度必须已知 */
+          height: 100px; /* 子元素高度必须已知 */
+          background-color: lightblue;
+        }
+        ```
+
+6.  **`display: table-cell` (结合 `text-align` 和 `vertical-align`)**
+    *   **原理**: 将父元素设置为 `display: table` (或 `inline-table`)，中间包装一层或直接将子元素设置为 `display: table-cell`，使用 `vertical-align: middle` 垂直居中。对于水平居中，如果子元素是 `inline` 或 `inline-block`，可以在 `table-cell` 元素上设置 `text-align: center`；如果子元素是块级，则在该子元素上设置 `margin: 0 auto`。
+    *   **优点**: 非常稳健，兼容性好，即使子元素高度未知也能垂直居中。
+    *   **缺点**: 结构可能稍复杂，`table-cell` 的一些行为与普通块级元素不同。
+    *   **HTML (子元素是 inline-block 或需要额外 wrapper)**:
+        ```html
+        <div class="parent-table">
+          <div class="child-cell"> <!-- 这一层是 table-cell -->
+            <div class="child">内容</div> <!-- 实际内容，可以是 block 或 inline-block -->
+          </div>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-table {
+          display: table;
+          width: 300px;
+          height: 300px;
+          background-color: lightgray;
+        }
+        .child-cell {
+          display: table-cell;
+          vertical-align: middle; /* 垂直居中 */
+          text-align: center;    /* 水平居中 (对 inline/inline-block 子元素有效) */
+        }
+        .child {
+          display: inline-block; /* 或者 block，但 text-align:center 对 block 无效 */
+          width: 100px;
+          height: 100px;
+          background-color: lightsalmon;
+          /* 如果 .child 是 display: block，则 text-align: center 需要去掉，
+             并在 .child 上加 margin: 0 auto; */
+        }
+        ```
+    *   **更简洁的方式 (如果子元素本身可以设为 inline-block)**:
+        ```html
+        <div class="parent-table-direct">
+            <span class="child-inline-block">内容</span>
+        </div>
+        ```
+        ```css
+        .parent-table-direct {
+            display: table-cell; /* 父级直接作为table-cell */
+            vertical-align: middle;
+            text-align: center;
+            width: 300px;
+            height: 300px;
+            background-color: lightgray;
+        }
+        .child-inline-block {
+            display: inline-block; /* 必须是inline-block才能响应text-align */
+            width: 100px;
+            height: 100px;
+            background-color: lightsalmon;
+        }
+        ```
+
+**特定场景的方法 (通常只适用于单行文本或行内元素)**
+
+7.  **`line-height` + `text-align` (单行行内/行内块元素)**
+    *   **原理**: 父容器的 `line-height` 设置为与 `height` 相同，实现垂直居中。`text-align: center` 实现水平居中。
+    *   **优点**: 非常简单。
+    *   **缺点**: **只适用于单行文本或单行行内/行内块元素**。多行文本会被拉伸或错位。
+    *   **HTML**:
+        ```html
+        <div class="parent-line-height">
+          <span class="child-inline">单行文本居中</span>
+        </div>
+        ```
+    *   **CSS**:
+        ```css
+        .parent-line-height {
+          height: 50px;
+          width: 200px;
+          line-height: 50px;   /* 关键: 垂直居中 */
+          text-align: center;  /* 关键: 水平居中 */
+          background-color: lightgray;
+          border: 1px solid #ccc;
+        }
+        .child-inline {
+          background-color: lightcyan;
+          /* display: inline-block; 如果需要设置宽高 */
+        }
+        ```
+
+**总结与选择**
+
+*   **现代项目首选**: **Flexbox** 和 **Grid**。它们功能强大，代码清晰，易于维护。
+*   **子元素尺寸未知**:
+    *   `Flexbox` / `Grid`
+    *   绝对定位 + `transform`
+    *   `display: table-cell` (垂直居中较好，水平居中依赖子元素类型)
+*   **子元素尺寸已知**:
+    *   除了上述方法，还可以用绝对定位 + 负 `margin` 或绝对定位 + `margin: auto`。
+*   **单行文本/行内元素**: `line-height` + `text-align` 是最简单直接的方法。
+*   **兼容性要求极高**:
+    *   绝对定位 + 负 `margin` (如果尺寸已知)
+    *   `display: table-cell` (需注意其特性)
+    *   `line-height` + `text-align` (单行)
+
+在选择时，优先考虑使用 Flexbox 或 Grid，因为它们是为现代 Web 布局而设计的。如果需要兼容非常旧的浏览器，再考虑传统方法。
+
+## 绝对定位、相对定位，它们相对的是父元素还是根元素？
+
+*   **绝对定位 (absolute)**: 相对的是最近的已定位的父元素 (即 `position` 不为 `static` 的元素)。如果没有这样的父元素，则相对的是根元素 (`<html>` 或 `<body>`).
+*   **相对定位 (relative)**: 相对的是元素自身的原始位置。它不会影响其他元素的布局，只是为其子元素提供一个新的定位上下文。
