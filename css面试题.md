@@ -13,10 +13,10 @@
 
 **总结一下：**
 
-| 属性           | 水平方向 (left/right) | 垂直方向 (top/bottom)               |
-| :------------- | :-------------------- | :---------------------------------- |
-| **`padding`**  | 生效，推开内容        | 生效 (视觉上)，但不推开其他行/块元素 |
-| **`margin`**   | 生效，推开内容        | **不生效**                          |
+| 属性          | 水平方向 (left/right) | 垂直方向 (top/bottom)                |
+| :------------ | :-------------------- | :----------------------------------- |
+| **`padding`** | 生效，推开内容        | 生效 (视觉上)，但不推开其他行/块元素 |
+| **`margin`**  | 生效，推开内容        | **不生效**                           |
 
 **为什么会这样？**
 
@@ -897,3 +897,160 @@ npx postcss style.css -o dist/style.css -w
     *   媒体查询可以用来在特定的断点处进一步微调样式或者改变布局，例如在小屏幕下让某些元素占据更多宽度。 `postcss-pxtorem` 的 `mediaQuery: false` 配置意味着媒体查询中的 `px` 不会被转换为 `rem`，这通常是期望的行为，因为你可能想在媒体查询中使用固定的 `px` 值或者自己计算 `rem` 值，或者依赖 JS 对根 `font-size` 的调整。
 
 这个 Demo 展示了如何结合使用 REM、`postcss-pxtorem` 和媒体查询来实现一个基础的移动端适配方案。在实际项目中，你可能还会结合使用 `amfe-flexible` 这样的库来更精细地控制根 `font-size` 的计算。
+
+
+## BEM 命名约定
+是的，你提到的 `'op-search--show-action'` 这种 CSS 类名写法非常符合 **BEM** 的命名约定。
+
+**BEM 是什么？**
+
+BEM 是一个用于组织和命名 CSS 类的流行方法论，代表 **Block (块)、Element (元素)、Modifier (修饰符)**。它的目标是使 CSS 更易于理解、维护、扩展和重用，特别是在大型项目和团队协作中。
+
+BEM 的核心思想是将用户界面划分为独立的、可复用的组件（Blocks），每个组件可以包含内部的组成部分（Elements），并且组件或其组成部分可以有不同的状态或变体（Modifiers）。
+
+**BEM 的三个组成部分：**
+
+1.  **Block (块)**
+    *   **定义**：一个独立的、功能上可复用的界面组件。它可以是简单的（如一个按钮 `button`）或复杂的（如一个搜索表单 `search-form`、一个导航菜单 `main-menu`）。
+    *   **命名**：块名通常是一个名词，描述了它的用途，而不是它的状态或外观。例如：`header`, `menu`, `search-form`, `user-profile`。
+    *   **特点**：
+        *   块可以嵌套在其他块中。
+        *   块在项目中应该是全局唯一的（至少在语义上）。
+        *   块不应该影响其环境，也就是说，块不应该设置外部的边距或定位，这些应该由其父级块或布局规则来控制。
+    *   **你的例子中**：`op-search` 可以被视为一个块。`op-` 可能是一个命名空间或项目前缀，用于避免与其他库或项目中的 `search` 块冲突。
+
+2.  **Element (元素)**
+    *   **定义**：块内部的组成部分，它不能脱离块独立存在，并且在语义上与块相关联。元素在功能上依赖于它的块。
+    *   **命名**：元素名通常也是一个名词，描述了它在块中的角色。它通过**双下划线 `__`** 与块名连接。格式：`block-name__element-name`。
+    *   **特点**：
+        *   元素总是其父块的一部分，不能单独使用。
+        *   元素可以嵌套在其他元素中。
+        *   块的元素是可选的。
+    *   **你的例子中**：如果 `op-search` 块内部有一个用于显示搜索图标的 `<span>`，它的类名可能是 `op-search__icon`。如果有一个输入框，可能是 `op-search__input`。
+        *   你给的例子 `'op-search--show-action'` 中并没有明确的 Element 部分（双下划线）。它更像是一个带有修饰符的块。
+
+3.  **Modifier (修饰符)**
+    *   **定义**：用于定义块或元素的外观、状态或行为的变体。例如，一个按钮块可能有不同的大小（`button--large`）、颜色（`button--danger`）或状态（`button--disabled`）。
+    *   **命名**：修饰符名描述了它的特性（如 `size`、`color`、`state`）。它通过**双连字符 `--`** 与块名或元素名连接。格式：
+        *   `block-name--modifier-name`
+        *   `block-name__element-name--modifier-name`
+    *   **特点**：
+        *   修饰符不能单独使用，它总是附加在块或元素上。
+        *   一个块或元素可以有多个修饰符。
+        *   修饰符可以是布尔型的（表示存在或不存在某种状态，如 `menu--hidden`）或键值对型的（如 `button--size-large`，虽然更常见的做法是直接用值作为修饰符名 `button--large`）。
+    *   **你的例子中**：`op-search--show-action` 正是这种结构。
+        *   `op-search` 是**块 (Block)**。
+        *   `--show-action` 是**修饰符 (Modifier)**，它表明这个 `op-search` 块处于一种“显示操作按钮”的状态或变体。
+
+**分析你的例子：`'op-search--show-action'`**
+
+*   **Block**: `op-search`
+*   **Element**: (无)
+*   **Modifier**: `show-action`
+
+这个类名清晰地表明：这是一个名为 `op-search` 的UI组件，并且它当前处于一个“显示操作（按钮/区域）”的状态。
+
+**BEM 的优点：**
+
+1.  **模块化 (Modularity)**：每个块都是独立的，可以在项目中或跨项目复用。
+2.  **可维护性 (Maintainability)**：类名结构清晰，很容易理解每个类名的作用和它所属的组件。修改一个组件的样式不太可能意外地影响到其他组件。
+3.  **可扩展性 (Scalability)**：随着项目规模的增长，BEM 仍然能够保持 CSS 的组织性和可管理性。
+4.  **明确的结构 (Explicit Structure)**：通过类名就能看出 HTML 结构和组件间的关系。
+5.  **减少样式冲突 (Reduced Specificity Wars)**：BEM 鼓励使用单个类名来定义样式，避免了复杂的选择器和过高的特异性，从而减少了 `!important` 的使用。
+6.  **团队协作 (Team Collaboration)**：提供了一套共享的命名约定，使得团队成员更容易理解和贡献代码。
+
+**BEM 的不同命名风格（主要是分隔符）：**
+
+虽然核心思想一致，但分隔符的具体选择有一些变体：
+
+*   **经典风格 (Classic BEM / Strict BEM)**：
+    *   Element: `block-name__element-name`
+    *   Modifier: `block-name--modifier-name` 或 `block-name__element-name--modifier-name`
+    *   单词间分隔符：通常是单个连字符 `-` (例如 `search-form__input-field--focused`)。
+*   **Two Dashes Style (常用于 React/Vue 组件库)**：
+    *   Element: `BlockName-elementName` (或 `block-name-element-name`)
+    *   Modifier: `BlockName--modifierName` (或 `block-name--modifier-name`)
+    *   这种风格有时会配合驼峰命名法，或者仍然使用连字符分隔单词。
+*   **Harry Roberts' (CSS Wizardry) BEMIT / Inverted Triangle CSS (ITCSS)**:
+    *   通常遵循经典风格，但更强调命名空间和整体 CSS 架构。
+
+你所展示的 `'op-search--show-action'` 完美符合**经典 BEM** 的“块--修饰符”结构。
+
+**如何使用 BEM 编写 CSS：**
+
+```css
+/* Block: op-search */
+.op-search {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+/* Element: op-search__input (假设存在) */
+.op-search__input {
+  flex-grow: 1;
+  border: none;
+  padding: 5px;
+  font-size: 16px;
+}
+
+/* Element: op-search__action-button (假设存在) */
+.op-search__action-button {
+  margin-left: 8px;
+  padding: 5px 10px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  display: none; /* 默认不显示 */
+}
+
+/* Modifier: op-search--show-action */
+/* 当 op-search 块有 --show-action 修饰符时，修改其内部元素的样式 */
+.op-search--show-action .op-search__action-button {
+  display: inline-block; /* 显示操作按钮 */
+}
+
+/* Modifier: op-search--focused (另一个块的修饰符示例) */
+.op-search--focused {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+/* Modifier for an element (示例) */
+.op-search__input--error {
+  border: 1px solid red;
+  background-color: #ffe0e0;
+}
+```
+
+```html
+<!-- 基础状态 -->
+<div class="op-search">
+  <input type="text" class="op-search__input" placeholder="搜索...">
+  <button class="op-search__action-button">取消</button>
+</div>
+
+<!-- 显示操作按钮的状态 -->
+<div class="op-search op-search--show-action">
+  <input type="text" class="op-search__input" placeholder="搜索...">
+  <button class="op-search__action-button">取消</button>
+</div>
+
+<!-- 输入框聚焦的状态 (块修饰符) -->
+<div class="op-search op-search--focused">
+  <input type="text" class="op-search__input" placeholder="搜索...">
+  <button class="op-search__action-button">取消</button>
+</div>
+
+<!-- 输入框错误的状态 (元素修饰符) -->
+<div class="op-search">
+  <input type="text" class="op-search__input op-search__input--error" placeholder="搜索...">
+  <button class="op-search__action-button">取消</button>
+</div>
+```
+
+BEM 是一种非常强大的 CSS 组织方式，虽然初看起来类名可能比较长，但它带来的清晰度和可维护性对于项目（尤其是中大型项目）是非常有价值的。你给出的例子是一个很好的 BEM 修饰符应用。
