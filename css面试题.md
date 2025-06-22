@@ -1053,6 +1053,125 @@ BEM 的核心思想是将用户界面划分为独立的、可复用的组件（B
 </div>
 ```
 
+## js数据类型
 BEM 是一种非常强大的 CSS 组织方式，虽然初看起来类名可能比较长，但它带来的清晰度和可维护性对于项目（尤其是中大型项目）是非常有价值的。你给出的例子是一个很好的 BEM 修饰符应用。
 
-## css 实现垂直居中的多种方式
+JavaScript 中的数据类型可以分为两大类：**原始数据类型 (Primitive Types)** 和 **对象数据类型 (Object Types)** (也常称为引用类型)。
+
+**一、原始数据类型 (Primitive Types)**
+
+原始数据类型是按值访问的，它们是不可变的 (immutable) —— 一旦创建，它们的值就不能被改变。当你将一个原始类型的值赋给另一个变量时，实际上是创建了这个值的一个副本。
+
+JavaScript 中有 **7 种**原始数据类型：
+
+1.  **`String` (字符串)**:
+    *   用于表示文本数据。
+    *   由单引号 (`'...'`)、双引号 (`"..."`) 或反引号 (`` `...` ``) 包围。
+    *   示例: `"Hello"`, `'JavaScript'`, `` `ECMAScript` ``
+    *   `typeof "hello"` 返回 `"string"`
+
+2.  **`Number` (数字)**:
+    *   用于表示整数或浮点数。
+    *   包括特殊值：
+        *   `Infinity`: 正无穷大
+        *   `-Infinity`: 负无穷大
+        *   `NaN`: Not a Number (表示一个非法的数字操作结果，例如 `0/0`)
+    *   示例: `100`, `3.14`, `0`, `-5`, `Infinity`, `NaN`
+    *   `typeof 123` 返回 `"number"`
+    *   `typeof NaN` 返回 `"number"` (这是一个特殊情况)
+
+3.  **`Boolean` (布尔)**:
+    *   只有两个值：`true` 和 `false`。
+    *   常用于逻辑判断和控制流程。
+    *   示例: `true`, `false`
+    *   `typeof true` 返回 `"boolean"`
+
+4.  **`Undefined` (未定义)**:
+    *   表示一个变量已被声明，但尚未被赋值。
+    *   函数如果没有明确的 `return` 语句，默认返回 `undefined`。
+    *   访问对象不存在的属性时也会返回 `undefined`。
+    *   只有一个值：`undefined`。
+    *   示例: `let x; console.log(x); // undefined`
+    *   `typeof undefined` 返回 `"undefined"`
+
+5.  **`Null` (空值)**:
+    *   表示一个有意的“无”对象指针或“空”值。
+    *   只有一个值：`null`。
+    *   通常用于表示一个变量将来可能指向一个对象，但目前还没有。
+    *   示例: `let y = null;`
+    *   `typeof null` 返回 `"object"` (这是一个历史遗留的 bug，但为了向后兼容一直保留着)。
+
+6.  **`Symbol` (符号)** (ES6 新增):
+    *   表示唯一的、不可变的值。
+    *   主要用途是作为对象属性的唯一标识符，防止属性名冲突。
+    *   通过 `Symbol()` 函数创建。
+    *   示例: `const sym1 = Symbol('description');`
+    *   `typeof Symbol()` 返回 `"symbol"`
+
+7.  **`BigInt` (大整数)** (ES2020 新增):
+    *   用于表示和操作任意精度的整数，可以安全地存储和操作超出 `Number` 类型安全整数范围（`Number.MAX_SAFE_INTEGER`）的大整数。
+    *   通过在整数末尾添加 `n` 后缀或调用 `BigInt()` 函数创建。
+    *   示例: `const bigNum = 1234567890123456789012345678901234567890n;`, `const alsoBigNum = BigInt("123...");`
+    *   `typeof 123n` 返回 `"bigint"`
+
+**二、对象数据类型 (Object Types / Reference Types)**
+
+对象类型是按引用访问的，它们是可变的 (mutable)。当你将一个对象赋给另一个变量时，实际上是复制了对该对象的引用（内存地址），而不是对象本身。因此，多个变量可能指向同一个对象，修改其中一个变量引用的对象会影响其他引用该对象的变量。
+
+除了原始数据类型之外的所有其他类型都是对象类型。常见的对象类型包括：
+
+1.  **`Object` (普通对象)**:
+    *   键值对的集合，键是字符串或 Symbol，值可以是任何数据类型（包括其他对象）。
+    *   通过对象字面量 `{}` 或 `new Object()` 创建。
+    *   示例: `let person = { name: "Alice", age: 30 };`
+    *   `typeof {}` 返回 `"object"`
+
+2.  **`Array` (数组)**:
+    *   一种特殊的对象，用于存储有序的值的集合。数组的键是数字索引。
+    *   通过数组字面量 `[]` 或 `new Array()` 创建。
+    *   示例: `let numbers =;`
+    *   `typeof []` 返回 `"object"` (可以使用 `Array.isArray()` 来准确判断是否为数组)
+
+3.  **`Function` (函数)**:
+    *   函数在 JavaScript 中也是一种特殊的对象，它们是可以被调用的代码块。
+    *   可以通过函数声明、函数表达式或 `new Function()` (不推荐) 创建。
+    *   示例: `function greet() { console.log("Hello!"); }`
+    *   `typeof function(){}` 返回 `"function"` (这是 `typeof` 的一个特例，用于区分函数和其他对象)
+
+4.  **`Date` (日期)**:
+    *   用于处理日期和时间。
+    *   通过 `new Date()` 创建。
+    *   示例: `let today = new Date();`
+    *   `typeof new Date()` 返回 `"object"`
+
+5.  **`RegExp` (正则表达式)**:
+    *   用于进行模式匹配的文本。
+    *   通过正则表达式字面量 `/pattern/flags` 或 `new RegExp()` 创建。
+    *   示例: `let regex = /ab+c/i;`
+    *   `typeof /abc/` 返回 `"object"`
+
+6.  **其他内置对象**:
+    *   `Map`, `Set`, `WeakMap`, `WeakSet` (ES6 新增)
+    *   `Error` 对象 (如 `Error`, `TypeError`, `SyntaxError` 等)
+    *   `Promise` (ES6 新增)
+    *   ...等等
+
+**总结 `typeof` 操作符的返回值:**
+
+| 数据类型    | `typeof` 返回值      |
+| :---------- | :------------------- |
+| `String`    | `"string"`           |
+| `Number`    | `"number"`           |
+| `Boolean`   | `"boolean"`          |
+| `Undefined` | `"undefined"`        |
+| `Null`      | `"object"` (注意!)   |
+| `Symbol`    | `"symbol"`           |
+| `BigInt`    | `"bigint"`           |
+| `Object`    | `"object"`           |
+| `Array`     | `"object"`           |
+| `Function`  | `"function"` (注意!) |
+| `Date`      | `"object"`           |
+| `RegExp`    | `"object"`           |
+| `NaN`       | `"number"`           |
+
+理解 JavaScript 的数据类型是掌握这门语言的基础，因为它直接影响到变量的赋值、比较、内存管理以及函数的参数传递等行为。
