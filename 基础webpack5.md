@@ -1344,6 +1344,37 @@ module.exports = {
 3.  `@babel/core` 根据 `babel.config.js` 中的 `@babel/preset-env`，将代码转换为向后兼容的版本。
 4.  `babel-loader` 接收转换后的代码，并将其返回给 Webpack 继续后续的打包流程。
 
+**默认行为：**
+在没有任何额外配置的情况下，@babel/preset-env 会将所有 ES2015+ 的语法（如箭头函数、const/let等）转换为 ES5 兼容的代码。
+
+**推荐方式：使用 .browserslistrc 文件**
+在你的项目根目录创建一个名为 .browserslistrc 的文件，内容示例：
+```
+> 0.25%, not dead
+```
+这表示支持市场份额大于 0.25% 的浏览器，并排除不再维护的浏览器（如 IE 11）。`@babel/preset-env` 会根据这个配置自动选择需要的转换规则。
+
+**或者，在 babel.config.js 中配置 targets：**
+```javascript
+// babel.config.js
+module.exports = {
+  presets: [
+    [
+      '@babel/preset-env',
+      {
+        // 指定目标环境
+        targets: {
+          // 例如，兼容最近两个版本的 Chrome 和 Firefox
+          "chrome": "80",
+          "firefox": "78"
+        }
+      }
+    ]
+  ]
+};
+```
+这样，Babel 会根据你指定的目标环境，智能地选择需要的转换规则。
+
 ---
 
 ### **3. Polyfill（腻子/垫片）：处理新的 API**
