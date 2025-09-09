@@ -2115,6 +2115,59 @@ module.exports = {
 
 正确地利用这两种缓存机制，是衡量一个 Webpack 配置是否达到生产级别的重要标准。
 
+## 附：Vue-cli 中的缓存
+您提了一个非常好的问题，这两种缓存机制的区别是理解现代前端项目构建优化的关键。
+
+简单来说，您的理解是正确的：**默认情况下，Vue CLI 项目自带了基于 `cache-loader` 的缓存。** 但它和 Webpack 5 的持久化文件系统缓存 (`cache: { type: 'filesystem' }`) 在**缓存范围、性能和工作方式**上有本质的区别。
+
+以下是两者的详细对比：
+
+---
+
+### `cache-loader` (Webpack 4 时代的主力)
+
+*   **工作方式**: 这是一个独立的加载器 (loader)。您需要将它显式地放置在其他耗时较长的 loader (如 `babel-loader`, `ts-loader`) 之前。
+*   **缓存内容**: 它只缓存其**后面**的 loader 的处理结果。 例如，在 `['cache-loader', 'babel-loader']` 这个配置中，它缓存的是 `babel-loader` 对每个源文件的编译结果。
+*   **缓存范围**: **粒度化、局部化**。它只对特定的 loader 链生效。Webpack 构建过程中的其他环节，如模块解析、依赖图构建、chunk 生成、代码压缩等，`cache-loader` 是无能为力的。
+*   **持久化**: 结果保存在磁盘上（默认在 `node_modules/.cache/cache-loader`），因此在多次 `npm run build` 之间可以复用。
+*   **开销**: `cache-loader` 本身存在读写磁盘的开销。因此，官方建议只用在那些性能开销大的 loader 上，否则可能会得不偿失。
+
+**在 Vue CLI 中的体现**: Vue CLI 默认会对 `.vue` 文件、Babel 和 TypeScript 的编译启用 `cache-loader`。 这就是为什么即使您不手动配置，第二次构建通常也比第一次快的原因。
+
+### Webpack 5 的持久化文件系统缓存
+
+*   **工作方式**: 这是 Webpack 5 **内置的核心功能**，不再是一个外部 loader。只需在配置中开启 `cache: { type: 'filesystem' }` 即可。
+*   **缓存内容**: 它会缓存 Webpack 构建过程中的**几乎所有可缓存的中间结果**。这包括：
+    *   模块（Module）的编译结果
+    *   依赖图（Dependency Graph）
+    *   Chunk 的生成结果
+    *   代码生成（Code Generation）的结果
+*   **缓存范围**: **全局性、整体性**。它覆盖了从入口到输出的整个构建流程，而不仅仅是某个 loader 的工作。这使得它能够跳过更多不必要的工作，从而带来更显著的性能提升。
+*   **持久化与智能**:
+    *   结果默认保存在 `node_modules/.cache/webpack` 目录下。
+    *   它足够智能，当您停止并重新启动 Webpack 构建时（例如，关闭开发服务器后第二天再打开），它可以恢复几乎所有的工作，实现极速的冷启动。
+    *   它不仅检查文件内容是否变化，还会跟踪配置文件、loader 和插件的变动来决定缓存是否失效，这比 `cache-loader` 更可靠。
+*   **优势**: 由于是内置功能，它与 Webpack 的整个生命周期结合得更紧密，管理更高效，性能提升也更全面。开启此功能后，甚至可以取代 `cache-loader` 和 `babel-loader` 的内置缓存。
+
+---
+
+### 核心区别总结
+
+| 特性         | `cache-loader`                                  | Webpack 5 `cache: { type: 'filesystem' }` |
+| :----------- | :---------------------------------------------- | :---------------------------------------- |
+| **性质**     | 外部 Loader，需要手动配置在 loader 链中         | Webpack 5 内置核心功能，只需开启          |
+| **缓存范围** | **局部**: 只缓存其后的 loader 的结果            | **全局**: 缓存整个构建流程的中间产物      |
+| **性能提升** | **中等**: 加快特定文件的转译过程                | **显著**: 大幅加快二次构建和冷启动速度    |
+| **配置**     | `use: ['cache-loader', 'babel-loader']`         | `cache: { type: 'filesystem' }`           |
+| **智能性**   | 基础的文件内容比对                              | 更智能的缓存失效机制，感知配置和依赖变化  |
+| **替代关系** | 在 Webpack 5 中，**可以被文件系统缓存完全替代** | 新一代的、更优的缓存解决方案              |
+
+### 结论
+
+您可以将 `cache-loader` 看作是给汽车的某个特定部件（比如引擎）加了一个小型的冷却装置。而 Webpack 5 的持久化缓存系统，则相当于为整个生产线设计了一套智能的、自动化的、可记忆的生产流程管理系统。
+
+因此，即使您的 Vue 项目默认已经通过 `cache-loader` 实现了基础缓存，**手动开启 Webpack 5 的持久化文件系统缓存仍然能带来巨大的性能收益**，尤其是在大型项目中，二次构建和开发服务器重启的速度提升会非常明显。
+
 ## 十五 公共路径(publicPath)
 当然！`output.publicPath` 是 Webpack 配置中一个非常关键但又常常令人困惑的选项。正确理解和设置它，对于项目的正确部署至关重要。
 
@@ -2472,3 +2525,395 @@ module.exports = {
 | **`.env` 文件**     | `dotenv-webpack` 插件             | 管理大量的、或敏感的环境变量，实现配置与代码的分离。  |
 
 对于绝大多数项目，**方法三 (`NODE_ENV` 模式)** 是起点和基础。当配置变量增多时，可以引入**方法四 (`.env` 文件)** 来进行更好的管理。
+
+## 十七 webpack-merge
+
+在现代前端开发中，为不同的环境（如开发、生产、测试）维护不同的 Webpack 配置是常见的实践。然而，这些配置中往往存在大量重复的代码。`webpack-merge` 就是一个专门为此场景设计的工具，它可以帮助你将多个 Webpack 配置对象智能地合并成一个，从而保持配置的简洁、可维护和高复用性。
+
+### 为什么需要 webpack-merge？
+
+在项目中，开发环境和生产环境的构建目标差异巨大：
+
+*   **开发环境 (Development):** 我们需要强大的 source map 以便调试，以及一个具备热模块替换 (Hot Module Replacement) 功能的本地服务器来提升开发效率。
+*   **生产环境 (Production):** 我们的目标是构建出体积更小、加载更快的资源包。因此，配置会更关注代码压缩、资源优化、缓存处理等方面。
+
+如果将所有配置都写在一个文件中，势必会充斥着大量的条件判断，导致文件臃肿且难以维护。逻辑分离是管理复杂配置的关键。我们通常会将不同环境的配置拆分到不同的文件中，同时保留一个公共配置文件。`webpack-merge` 正是连接这些独立配置的桥梁。
+
+### 安装
+
+使用 npm 或 yarn 安装 `webpack-merge`：
+
+```bash
+npm install --save-dev webpack-merge
+```
+
+### 基本用法：分离开发与生产配置
+
+一个典型的项目结构如下：
+
+```
+webpack-demo/
+  |- package.json
+  |- webpack.common.js  // 公共配置
+  |- webpack.dev.js     // 开发环境配置
+  |- webpack.prod.js    // 生产环境配置
+  |- src/
+    |- index.js
+```
+
+**1. `webpack.common.js` (公共配置)**
+
+这里存放开发和生产环境共享的配置，例如 `entry` 入口、部分 `loaders` 和 `plugins`。
+
+```javascript
+const path = require('path');
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+
+module.exports = {
+  entry: {
+    app: './src/index.js',
+  },
+  plugins: [
+    new HtmlWebpackPlugin({
+      title: 'Webpack Demo',
+    }),
+  ],
+  output: {
+    filename: '[name].bundle.js',
+    path: path.resolve(__dirname, 'dist'),
+    clean: true,
+  },
+};
+```
+
+**2. `webpack.dev.js` (开发环境配置)**
+
+此文件专注于开发环境的需求，并使用 `webpack-merge` 合并公共配置。
+
+```javascript
+const { merge } = require('webpack-merge');
+const common = require('./webpack.common.js');
+
+module.exports = merge(common, {
+  mode: 'development',
+  devtool: 'inline-source-map',
+  devServer: {
+    static: './dist',
+    hot: true,
+  },
+});
+```
+
+**3. `webpack.prod.js` (生产环境配置)**
+
+同理，生产环境配置也与公共配置合并。
+
+```javascript
+const { merge } = require('webpack-merge');
+const common = require('./webpack.common.js');
+
+module.exports = merge(common, {
+  mode: 'production',
+});
+```
+
+**4. `package.json` (NPM 脚本)**
+
+最后，在 `package.json` 中配置启动命令，通过 `--config` 标志指定使用哪个配置文件。
+
+```json
+{
+  "scripts": {
+    "start": "webpack serve --open --config webpack.dev.js",
+    "build": "webpack --config webpack.prod.js"
+  }
+}
+```
+
+### 深入了解 `merge` 函数
+
+`webpack-merge` 的核心是 `merge` 函数，它不仅仅是简单的对象浅拷贝或深拷贝。它的合并策略经过专门设计，以适应 Webpack 配置的复杂性。
+
+*   **对象合并:** 对于对象类型的属性（如 `output`, `resolve`），`merge` 会进行递归合并。如果后面的配置中存在与前面配置相同的键，后面的值会覆盖前面的值。
+*   **数组连接:** 对于数组类型的属性（如 `plugins`, `module.rules`），`merge` 默认会将它们连接（concatenate）在一起。这是其相比 `Object.assign` 等通用合并工具的核心优势之一。
+*   **函数处理:** 如果遇到函数，`webpack-merge` 会执行它们，并将返回的结果再次进行合并算法，最后将最终结果包装在一个新函数中返回。
+
+### 高级合并策略
+
+对于更复杂的合并需求，`webpack-merge` 提供了更为精细的控制方式。
+
+#### `mergeWithRules`: 精确控制合并规则
+
+当默认的数组连接不满足需求时，例如需要替换或前置 `loaders`，可以使用 `mergeWithRules`。
+
+**场景：为 CSS 规则前置 `style-loader`**
+
+假设在 `webpack.common.js` 中配置了 `css-loader`：
+
+```javascript
+// webpack.common.js
+module.exports = {
+  module: {
+    rules: [
+      {
+        test: /\.css$/,
+        use: ['css-loader'],
+      },
+    ],
+  },
+};
+```
+
+在 `webpack.dev.js` 中，我们希望在 `css-loader` 前添加 `style-loader`。
+
+```javascript
+// webpack.dev.js
+const { mergeWithRules } = require('webpack-merge');
+const commonConfig = require('./webpack.common.js');
+
+const devConfig = {
+  module: {
+    rules: [
+      {
+        test: /\.css$/,
+        use: ['style-loader'],
+      },
+    ],
+  },
+};
+
+module.exports = mergeWithRules({
+  module: {
+    rules: {
+      test: 'match', // 根据 `test` 字段匹配规则
+      use: {
+        action: 'prepend', // 将 devConfig 中的 use 数组前置
+      },
+    },
+  },
+})(commonConfig, devConfig);
+```
+
+最终生成的配置中，CSS 规则的 `use` 将会是 `['style-loader', 'css-loader']`。
+
+#### `mergeWithCustomize` 和 `unique`: 确保插件唯一性
+
+在合并配置时，可能会意外地引入重复的插件实例，这通常会导致错误。`webpack-merge` 提供了 `unique` 策略来处理这种情况。
+
+**场景：避免重复的 `HotModuleReplacementPlugin`**
+
+```javascript
+const { mergeWithCustomize, unique } = require('webpack-merge');
+
+const config = mergeWithCustomize({
+  customizeArray: unique(
+    'plugins', // 目标数组字段
+    ['HotModuleReplacementPlugin'], // 需要保持唯一的插件名称
+    (plugin) => plugin.constructor && plugin.constructor.name
+  ),
+})(
+  {
+    plugins: [new webpack.HotModuleReplacementPlugin()],
+  },
+  {
+    plugins: [new webpack.HotModuleReplacementPlugin()],
+  }
+);
+// 最终的配置中将只包含一个 HotModuleReplacementPlugin 实例
+```
+
+#### `smartStrategy`: 智能合并 `loaders`
+
+`webpack-merge` 还提供了一个 `smartStrategy`，它能够更智能地合并 `module.rules` 中的 `loader`。它会尝试合并具有相同 `test` 的规则。
+
+### 在 TypeScript 中使用 webpack-merge
+
+`webpack-merge` 开箱即用地支持 TypeScript。为了获得完整的类型提示和检查，建议从 `webpack` 中导入 `Configuration` 类型。
+
+```typescript
+import { Configuration } from 'webpack';
+import { merge } from 'webpack-merge';
+
+const commonConfig: Configuration = {
+  // ...
+};
+
+const devConfig: Configuration = {
+  // ...
+};
+
+const mergedConfig = merge<Configuration>(commonConfig, devConfig);
+
+export default mergedConfig;
+```
+
+### 总结
+
+`webpack-merge` 是一个看似简单但功能强大的工具。它通过提供灵活且智能的合并策略，极大地简化了多环境 Webpack 配置的管理。掌握其用法，特别是高级合并策略，能够显著提升项目的可维护性，让你从繁琐的配置工作中解放出来，更专注于业务逻辑的实现。
+
+## 十八 ProvidePlugin 和 DefinePlugin 的区别
+我们来详细解析一下 Webpack 中 `ProvidePlugin` 和 `DefinePlugin` 的区别。这两个插件都用于向模块中注入变量，但它们的**工作原理、使用场景和最终效果**有着本质的不同。
+
+简单来说，它们的核心区别是：
+
+*   **`ProvidePlugin`**: 自动加载模块，让你在代码中直接使用某个变量，而无需手动 `import` 或 `require`。它处理的是**模块**。
+*   **`DefinePlugin`**: 在编译时直接替换代码中的变量为指定的值或表达式。它处理的是**字符串的直接替换**。
+
+下面我们通过详细的对比和示例来深入理解。
+
+### `DefinePlugin`：编译时的“查找与替换”
+
+`DefinePlugin` 是 Webpack 的内置插件，它允许你创建可在**编译时**配置的全局常量。Webpack 在处理代码时，会执行一个直接的“查找与替换”操作。
+
+**工作原理：**
+
+它会遍历你的代码，将所有匹配到的键（key）直接替换成你提供的值（value）。重要的是，**这个值是一个代码片段**，而不是一个简单的字符串。
+
+**常见用例：**
+
+1.  **区分开发环境和生产环境**：这是最经典、最广泛的用途。通过定义一个如 `process.env.NODE_ENV` 的变量，可以在代码中执行不同的逻辑。
+2.  **注入版本号或其他构建信息**。
+3.  **配置后端的 API 地址**。
+
+**示例：**
+
+假设有以下 Webpack 配置：
+
+```javascript
+// webpack.config.js
+const webpack = require('webpack');
+
+module.exports = {
+  // ...
+  plugins: [
+    new webpack.DefinePlugin({
+      'process.env.NODE_ENV': JSON.stringify('production'), // 关键：值通常需要 JSON.stringify
+      'TWO': '1+1',
+      'API_HOST': JSON.stringify('https://api.example.com'),
+      'IS_PRODUCTION': true, // 布尔值会被转换为 'true'
+    }),
+  ],
+};
+```
+
+现在，你的源代码是这样的：
+
+```javascript
+// src/index.js
+if (process.env.NODE_ENV === 'production') {
+  console.log('Welcome to production!');
+}
+
+console.log(`Two is: ${TWO}`);
+console.log(`API Host is: ${API_HOST}`);
+
+if (IS_PRODUCTION) {
+    console.log('This is production build.');
+}
+```
+
+经过 Webpack 编译后，输出的代码会变成（近似）：
+
+```javascript
+// dist/bundle.js (编译后的结果)
+if ('production' === 'production') { // process.env.NODE_ENV 被替换为 'production'
+  console.log('Welcome to production!');
+}
+
+console.log(`Two is: ${1+1}`); // TWO 被替换为 1+1
+console.log(`API Host is: ${"https://api.example.com"}`); // API_HOST 被替换为 "https://api.example.com"
+
+if (true) { // IS_PRODUCTION 被替换为 true
+    console.log('This is production build.');
+}
+```
+
+**关键点：**
+
+*   **字符串值需要 `JSON.stringify`**：如果直接写 `'production'`，它会被当成一个变量名 `production`，而不是字符串。`JSON.stringify('production')` 会得到 `"'production'"`（一个包含引号的字符串），这才是正确的替换值。
+*   它不引入任何模块，只是单纯的文本替换。
+*   如果替换的值是一个变量（如 `IS_PRODUCTION: myVar`），那么 `myVar` 的值是在 Webpack **配置文件执行时**确定的。
+
+---
+
+### `ProvidePlugin`：模块的“自动导入”
+
+`ProvidePlugin` 同样是 Webpack 的内置插件，它的作用是**自动加载模块**，而不是替换文本。当你使用某个变量时，`ProvidePlugin` 会自动在该模块顶部插入一条 `import` 或 `require` 语句。
+
+**工作原理：**
+
+Webpack 在编译时会检查代码中是否存在未声明的“自由变量”。如果这个变量在 `ProvidePlugin` 的配置中被定义了，Webpack 就会自动在该模块的作用域中**注入**（`import`/`require`）指定的模块。
+
+**常见用例：**
+
+1.  **兼容旧的代码库**：一些老的 jQuery 插件或第三方库可能依赖于全局的 `$` 或 `jQuery` 变量。使用 `ProvidePlugin` 可以让这些库无需修改就能正常工作。
+2.  **为常用工具库提供便利**：如果你在项目的每个文件中几乎都会用到 React 或 Lodash 的某个方法，可以用 `ProvidePlugin` 省去每次都写 `import React from 'react'` 的麻烦。
+
+**示例：**
+
+假设有以下 Webpack 配置，我们想在所有模块中自动提供 jQuery 和 React。
+
+```javascript
+// webpack.config.js
+const webpack = require('webpack');
+
+module.exports = {
+  // ...
+  plugins: [
+    new webpack.ProvidePlugin({
+      $: 'jquery', // 当代码中出现 $ 时，自动导入 'jquery'
+      jQuery: 'jquery', // 同上
+      React: 'react', // 当代码中出现 React 时，自动导入 'react'
+    }),
+  ],
+};
+```
+
+现在，你的源代码可以这样写，**无需手动导入**：
+
+```javascript
+// src/component.js
+// 没有 import React from 'react';
+// 没有 import $ from 'jquery';
+
+function MyComponent() {
+  // React 是可用的，因为 ProvidePlugin 会自动注入它
+  return <h1>Hello, React!</h1>;
+}
+
+// $ 是可用的
+$(document).ready(function() {
+  console.log('jQuery is ready!');
+});
+
+export default MyComponent;
+```
+
+Webpack 在处理 `src/component.js` 时，发现里面使用了未声明的 `React` 和 `$` 变量。它会检查 `ProvidePlugin` 的配置，然后**在模块顶部自动添加**：
+
+```javascript
+import React from 'react';
+import $ from 'jquery';
+```
+
+这样代码就能正常执行了。
+
+**关键点：**
+
+*   它并不会创建真正的全局变量，污染全局作用域。注入的模块只在当前模块内有效。
+*   它处理的是**模块的引用**，最终会把依赖打包进你的 bundle 中。
+*   它让代码看起来更简洁，但有时也会降低代码的可读性，因为依赖关系变得不那么明确（隐式依赖）。
+
+### 总结对比
+
+| 特性             | `DefinePlugin`                                             | `ProvidePlugin`                                              |
+| :--------------- | :--------------------------------------------------------- | :----------------------------------------------------------- |
+| **核心功能**     | **编译时文本替换**                                         | **自动加载（注入）模块**                                     |
+| **处理对象**     | 原始值、字符串、表达式                                     | 模块（如 'jquery', 'react'）                                 |
+| **作用域**       | 全局替换（影响所有匹配的文本）                             | 模块级别（只在使用了该变量的模块中注入）                     |
+| **对依赖的影响** | 不直接处理模块依赖，只是替换                               | 显式地将一个模块添加到依赖图中                               |
+| **最终效果**     | 代码中的变量被硬编码的值或表达式替换                       | 代码中自动添加 `import` / `require` 语句                     |
+| **典型场景**     | 设置环境变量 (`process.env.NODE_ENV`)，配置全局常量        | 兼容依赖全局变量的旧库 (jQuery)，为常用库提供便利 (React)    |
+| **配置语法**     | `new webpack.DefinePlugin({ KEY: JSON.stringify(VALUE) })` | `new webpack.ProvidePlugin({ variableName: 'module-name' })` |
+
+总而言之，当你需要根据构建环境改变代码行为，或者注入一些简单的配置常量时，请使用 `DefinePlugin`。而当你为了方便或兼容性，需要在代码中直接使用某个模块提供的变量（如 `$` 或 `React`）而不想手动 `import` 时，`ProvidePlugin` 是你的不二之选。
